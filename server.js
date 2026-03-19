@@ -66,7 +66,7 @@ app.post("/traducir", async (req, res) => {
   } catch (error) {
     console.error("Error:", error.message);
     const msg = error.message?.includes("apiKey")
-      ? "Falta configurar la ANTHROPIC_API_KEY en el archivo .env"
+      ? "Falta configurar la ANTHROPIC_API_KEY como variable de entorno"
       : "Error al generar el post: " + error.message;
     res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
     res.end();
