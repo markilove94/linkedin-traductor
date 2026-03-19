@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn Traductor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f3f2ef;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: #0a66c2;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -1px;
+    }
+
+    .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      color: #000;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #191919;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #d0d0d0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 100px;
+      transition: border-color 0.2s;
+      color: #191919;
+      line-height: 1.5;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #0a66c2;
+    }
+
+    textarea::placeholder {
+      color: #aaa;
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .example-chip {
+      background: #f0f6ff;
+      border: 1px solid #cde;
+      color: #0a66c2;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    .example-chip:hover {
+      background: #ddeeff;
+    }
+
+    .btn-translate {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      background: #0a66c2;
+      color: white;
+      border: none;
+      border-radius: 24px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-translate:hover:not(:disabled) {
+      background: #004182;
+    }
+
+    .btn-translate:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-translate:disabled {
+      background: #86b4e0;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-card {
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .result-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-copy {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: 1.5px solid #0a66c2;
+      color: #0a66c2;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-copy:hover {
+      background: #f0f6ff;
+    }
+
+    .btn-copy.copied {
+      border-color: #057642;
+      color: #057642;
+    }
+
+    /* LinkedIn post preview */
+    .post-preview {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .post-preview-header {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0a66c2, #00a0dc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .post-author {
+      flex: 1;
+    }
+
+    .post-author-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: #191919;
+    }
+
+    .post-author-title {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .post-content {
+      padding: 4px 16px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #191919;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 60px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #0a66c2;
+      animation: blink 0.8s step-end infinite;
+      vertical-align: text-bottom;
+      margin-left: 1px;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .post-reactions {
+      padding: 8px 16px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      gap: 4px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .reaction-icons {
+      font-size: 16px;
+    }
+
+    .error-msg {
+      color: #c0392b;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">in</div>
+        <span class="logo-text">LinkedIn Traductor</span>
+      </div>
+      <p class="subtitle">Convertí cualquier desastre en contenido motivacional</p>
+    </header>
+
+    <div class="card">
+      <label for="input">¿Qué te pasó?</label>
+      <textarea
+        id="input"
+        placeholder="Ej: Me echaron del trabajo, me separé, fui a la cárcel, reprobé el examen..."
+        rows="4"
+      ></textarea>
+
+      <div class="examples">
+        <span class="example-chip">Me echaron del trabajo</span>
+        <span class="example-chip">Fui a la cárcel</span>
+        <span class="example-chip">Me dejó mi pareja</span>
+        <span class="example-chip">Reprobé el examen</span>
+        <span class="example-chip">Me estafaron</span>
+        <span class="example-chip">Fundí mi empresa</span>
+        <span class="example-chip">Me rechazaron en una entrevista</span>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <button class="btn-translate" id="btnTranslate" onclick="traducir()">
+        <div class="spinner" id="spinner"></div>
+        <span id="btnText">Traducir al LinkedIn ✨</span>
+      </button>
+    </div>
+
+    <div class="card result-card" id="resultCard">
+      <div class="result-header">
+        <span class="result-label">Tu post de LinkedIn</span>
+        <button class="btn-copy" id="btnCopy" onclick="copiar()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          Copiar
+        </button>
+      </div>
+
+      <div class="post-preview">
+        <div class="post-preview-header">
+          <div class="avatar">TU</div>
+          <div class="post-author">
+            <div class="post-author-name">Tu Nombre Aquí</div>
+            <div class="post-author-title">CEO @ Mi Vida | Growth Mindset Enthusiast</div>
+          </div>
+        </div>
+        <div class="post-content" id="output"></div>
+        <div class="post-reactions" id="reactions" style="display:none">
+          <span class="reaction-icons">👍❤️🔥</span>
+          <span>1.247 reacciones · 312 comentarios</span>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Hecho con amor (y vergüenza ajena) ·
+      <a href="#" style="color:#0a66c2;text-decoration:none">¿Realmente vas a postear esto?</a>
+    </footer>
+  </div>
+
+  <script>
+    let currentText = "";
+
+    // Example chips
+    document.querySelectorAll(".example-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("input").value = chip.textContent;
+      });
+    });
+
+    async function traducir() {
+      const input = document.getElementById("input").value.trim();
+      const btn = document.getElementById("btnTranslate");
+      const spinner = document.getElementById("spinner");
+      const btnText = document.getElementById("btnText");
+      const errorMsg = document.getElementById("errorMsg");
+      const resultCard = document.getElementById("resultCard");
+      const output = document.getElementById("output");
+      const reactions = document.getElementById("reactions");
+
+      if (!input) {
+        errorMsg.textContent = "Contanos qué te pasó primero";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      errorMsg.style.display = "none";
+      btn.disabled = true;
+      spinner.style.display = "block";
+      btnText.textContent = "Traduciendo...";
+      resultCard.style.display = "block";
+      reactions.style.display = "none";
+      output.innerHTML = '<span class="cursor"></span>';
+      currentText = "";
+
+      try {
+        const response = await fetch("/traducir", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ texto: input }),
+        });
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value);
+          const lines = chunk.split("\n");
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const data = JSON.parse(line.slice(6));
+
+            if (data.error) {
+              output.textContent = "Error: " + data.error;
+              break;
+            }
+
+            if (data.done) {
+              output.textContent = currentText;
+              reactions.style.display = "flex";
+              break;
+            }
+
+            if (data.text) {
+              currentText += data.text;
+              output.innerHTML = currentText + '<span class="cursor"></span>';
+              output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }
+        }
+      } catch (err) {
+        output.textContent = "Error de conexión. Intentá de nuevo.";
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = "none";
+        btnText.textContent = "Traducir al LinkedIn ✨";
+      }
+    }
+
+    function copiar() {
+      const btnCopy = document.getElementById("btnCopy");
+      navigator.clipboard.writeText(currentText).then(() => {
+        btnCopy.textContent = "✓ Copiado";
+        btnCopy.classList.add("copied");
+        setTimeout(() => {
+          btnCopy.innerHTML = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copiar`;
+          btnCopy.classList.remove("copied");
+        }, 2000);
+      });
+    }
+
+    // Enter key to submit
+    document.getElementById("input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.ctrlKey) traducir();
+    });
+  </script>
+</body>
+</html>
